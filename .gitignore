@@ -1,0 +1,14 @@
+build/
+dist/
+.vs/
+ui/x64/
+ui/Generated Files/
+ui/packages/
+ui/obj/
+ui/bin/
+*.user
+*.log
+*.pdb
+*.ilk
+*.ipdb
+*.iobj
