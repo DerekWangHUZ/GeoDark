@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$Subject = 'CN=GeoDark (Derek Wang)',
+    [string]$Subject = 'CN=GeoDark (壹次心)',
     [switch]$InstallMachineTrust,
     [switch]$Unblock
 )

@@ -1,6 +1,6 @@
 #define MyAppName "GeoDark"
 #define MyAppVersion "0.26.1225.0"
-#define MyAppPublisher "Derek Wang"
+#define MyAppPublisher "壹次心"
 #define MyAppExeName "GeoDarkUI.exe"
 #define MyDaemonExeName "GeoDark.exe"
 #define StageDir "..\build\stage"
