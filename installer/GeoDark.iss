@@ -1,5 +1,7 @@
 #define MyAppName "GeoDark"
-#define MyAppVersion "0.26.1225.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "0.26.1231.0"
+#endif
 #define MyAppPublisher "壹次心"
 #define MyAppExeName "GeoDarkUI.exe"
 #define MyDaemonExeName "GeoDark.exe"
@@ -54,6 +56,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "GeoDark"; ValueData: """{app}\{#MyDaemonExeName}"""; Flags: uninsdeletevalue; Tasks: autostart
 
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\GeoDark\Backgrounds"
+
 [Run]
 Filename: "{app}\{#MyDaemonExeName}"; Flags: nowait runhidden skipifdoesntexist
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
@@ -64,6 +69,7 @@ var
   ResultCode: Integer;
 begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM GeoDarkUI.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM GeoDark.Apply.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM GeoDark.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Sleep(400);
 end;

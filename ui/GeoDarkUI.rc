@@ -6,8 +6,8 @@
 IDI_APP_ICON ICON "../assets/geodark.ico"
 
 1 VERSIONINFO
-FILEVERSION 0,26,1225,0
-PRODUCTVERSION 0,26,1225,0
+FILEVERSION 0,26,1231,0
+PRODUCTVERSION 0,26,1231,0
 FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
 FILEFLAGS 0x1L
@@ -24,12 +24,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "壹次心"
             VALUE "FileDescription", "GeoDark Control Center"
-            VALUE "FileVersion", "0.26.1225.0"
+            VALUE "FileVersion", "0.26.1231.0"
             VALUE "InternalName", "GeoDarkUI"
             VALUE "LegalCopyright", "Copyright (C) 2026 壹次心"
             VALUE "OriginalFilename", "GeoDarkUI.exe"
             VALUE "ProductName", "GeoDark"
-            VALUE "ProductVersion", "0.26.1225.0"
+            VALUE "ProductVersion", "0.26.1231.0"
         END
     END
     BLOCK "VarFileInfo"

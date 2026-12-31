@@ -3,7 +3,9 @@
 #include <windows.h>
 
 #include <cstdint>
+#include <functional>
 #include <string>
+#include <vector>
 
 namespace geodark {
 
@@ -22,13 +24,30 @@ enum class LocationMode : DWORD { Windows = 0, Manual = 1 };
 enum class LocationSource : DWORD { None = 0, Windows = 1, Cached = 2, Manual = 3 };
 
 struct Config {
-    bool auto_enabled = true;
+    std::int64_t revision = 0;
+    bool auto_theme_enabled = true;
+    bool wallpaper_enabled = false;
+    bool lockscreen_sync = false;
+    std::uint64_t wallpaper_generation = 0;
+    std::uint64_t lockscreen_generation = 0;
+    std::wstring wallpaper_day_path;
+    std::wstring wallpaper_night_path;
     LocationMode location_mode = LocationMode::Windows;
     double manual_latitude = 0.0;
     double manual_longitude = 0.0;
     bool has_manual_coordinates = false;
     int sunrise_offset_minutes = 0;
     int sunset_offset_minutes = 0;
+};
+
+struct EffectState {
+    std::wstring applied_key;
+    std::wstring failure_key;
+    std::wstring error;
+    int retry_count = 0;
+    std::int64_t next_retry_utc = 0;
+    std::int64_t last_attempt_utc = 0;
+    std::int64_t last_success_utc = 0;
 };
 
 struct State {
@@ -49,6 +68,8 @@ struct State {
     bool override_active = false;
     bool override_phase_light = false;
     std::int64_t override_until_utc = 0;
+    EffectState wallpaper;
+    EffectState lockscreen;
 };
 
 struct ThemeValues {
@@ -64,10 +85,19 @@ struct OverrideCommand {
 };
 
 Config load_config();
-bool save_config(const Config& config);
+bool save_config(Config& config);
+enum class ConfigMutation { Apply, Retry, Reject };
+enum class ConfigUpdateResult { Ok, Conflict, Invalid, IoError };
+using ConfigMutator = std::function<ConfigMutation(Config&)>;
+ConfigUpdateResult update_config_snapshot(const ConfigMutator& mutate, Config& saved);
 State load_state();
 bool save_state(const State& state);
 bool state_initialized();
+std::vector<std::uint8_t> encode_config(const Config& config);
+bool decode_config(const std::uint8_t* data, std::size_t size, Config& config);
+std::vector<std::uint8_t> encode_state(const State& state);
+bool decode_state(const std::uint8_t* data, std::size_t size, State& state);
+bool has_automation(const Config& config);
 OverrideCommand load_override_command();
 bool save_override_command(const OverrideCommand& command);
 std::int64_t next_override_sequence();

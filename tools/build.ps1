@@ -8,7 +8,21 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$version = '0.26.1225.0'
+$version = (Get-Content (Join-Path $repo 'VERSION') -Raw).Trim()
+
+$versionedFiles = @(
+    'README.md',
+    'installer\GeoDark.iss',
+    'ui\GeoDarkUI.manifest',
+    'ui\GeoDarkUI.rc',
+    'ui\MainWindow.xaml'
+)
+foreach ($relative in $versionedFiles) {
+    $text = Get-Content (Join-Path $repo $relative) -Raw
+    if ($text -notmatch [regex]::Escape($version)) {
+        throw "版本一致性校验失败：$relative 未包含 VERSION 中的 $version。"
+    }
+}
 
 function Ensure-MediumIntegrity {
     $label = (icacls $repo 2>&1 | Select-String 'Mandatory Label\Low' -SimpleMatch)
@@ -112,12 +126,18 @@ Get-ChildItem -Path $uiOutDir -Recurse -File | ForEach-Object {
 
 # Copy background daemon, icons, license, and readme
 Copy-Item -LiteralPath (Join-Path $buildDir "$Configuration\GeoDark.exe") -Destination (Join-Path $stageDir 'GeoDark.exe') -Force
+Copy-Item -LiteralPath (Join-Path $buildDir "$Configuration\GeoDark.Apply.exe") -Destination (Join-Path $stageDir 'GeoDark.Apply.exe') -Force
 Copy-Item -LiteralPath (Join-Path $repo 'assets\geodark.ico') -Destination (Join-Path $stageDir 'geodark.ico') -Force
 Copy-Item -LiteralPath (Join-Path $repo 'assets\icon.png') -Destination (Join-Path $stageDir 'icon.png') -Force
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $stageDir 'LICENSE') -Force
+Copy-Item -LiteralPath (Join-Path $repo 'THIRD_PARTY_NOTICES.md') -Destination (Join-Path $stageDir 'THIRD_PARTY_NOTICES.md') -Force
 if (Test-Path (Join-Path $repo 'README.md')) {
     Copy-Item -LiteralPath (Join-Path $repo 'README.md') -Destination (Join-Path $stageDir 'README.md') -Force
 }
+$brandSource = Join-Path $repo 'ui\Assets\Brand'
+$brandDestination = Join-Path $stageDir 'Assets\Brand'
+New-Item -ItemType Directory -Force -Path $brandDestination | Out-Null
+Copy-Item -Path (Join-Path $brandSource '*') -Destination $brandDestination -Force
 
 # Generate unified resources.pri for WinUI 3 unpackaged XAML resource resolution
 $makepri = Find-MakePri
@@ -150,7 +170,7 @@ if (-not $SkipInstaller) {
     Write-Host "== 5. 使用 Inno Setup 打包安装程序 ($version) ==" -ForegroundColor Cyan
     $iscc = Find-ISCC
     $iss = Join-Path $repo 'installer\GeoDark.iss'
-    & $iscc $iss
+    & $iscc "/DMyAppVersion=$version" $iss
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup 打包失败 (exit $LASTEXITCODE)" }
 
     $setupExe = Join-Path $repo 'dist\GeoDark-x64-setup.exe'

@@ -46,8 +46,10 @@ if ($InstallMachineTrust) {
 $targets = @()
 $candidates = @(
     (Join-Path $repo 'build\Release\GeoDark.exe'),
+    (Join-Path $repo 'build\Release\GeoDark.Apply.exe'),
     (Join-Path $repo 'ui\bin\x64\Release\GeoDarkUI.exe'),
     (Join-Path $repo 'build\stage\GeoDark.exe'),
+    (Join-Path $repo 'build\stage\GeoDark.Apply.exe'),
     (Join-Path $repo 'build\stage\GeoDarkUI.exe')
 )
 foreach ($p in $candidates) { if (Test-Path $p) { $targets += $p } }

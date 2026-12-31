@@ -16,26 +16,26 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Custom Native Title Bar -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="14,0,140,0" Background="Transparent">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Image x:Name="TitleBarIcon" Width="18" Height="18" VerticalAlignment="Center" />
                 <TextBlock Text="GeoDark" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                    <TextBlock Text="0.26.1225.0" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="0.26.1231.0" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Border>
             </StackPanel>
         </Grid>
 
-        <!-- Main Navigation Shell -->
         <NavigationView
             x:Name="NavView"
             Grid.Row="1"
-            PaneDisplayMode="Left"
-            OpenPaneLength="244"
+            PaneDisplayMode="Auto"
+            IsPaneToggleButtonVisible="True"
+            OpenPaneLength="232"
+            CompactModeThresholdWidth="640"
+            ExpandedModeThresholdWidth="900"
             IsSettingsVisible="False"
             IsBackButtonVisible="Collapsed"
-            IsPaneToggleButtonVisible="False"
             SelectionChanged="OnNavSelectionChanged">
 
             <NavigationView.PaneCustomContent>
@@ -43,7 +43,7 @@
                     x:Name="BtnOpenPalette"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
-                    Margin="12,4,12,8"
+                    Margin="10,2,10,8"
                     Padding="10,7"
                     Click="OnOpenPaletteClick"
                     KeyboardAcceleratorPlacementMode="Hidden"
@@ -67,494 +67,497 @@
             </NavigationView.PaneCustomContent>
 
             <NavigationView.MenuItems>
-                <NavigationViewItemHeader Content="工作台" />
-                <NavigationViewItem x:Name="NavItemStatus" Tag="status" Content="运行状态">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE706;" />
-                    </NavigationViewItem.Icon>
+                <NavigationViewItem x:Name="NavItemOverview" Tag="overview" Content="概览">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader Content="偏好设置" />
-                <NavigationViewItem x:Name="NavItemSettings" Tag="settings" Content="参数设置">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE713;" />
-                    </NavigationViewItem.Icon>
+                <NavigationViewItem x:Name="NavItemAppearance" Tag="appearance" Content="外观">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavItemSchedule" Tag="schedule" Content="昼夜计划">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE787;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavItemDiagnostics" Tag="diagnostics" Content="诊断">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavItemGeneral" Tag="general" Content="常规与关于">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
 
             <NavigationView.PaneFooter>
-                <StackPanel Spacing="10" Margin="12,8,12,14">
-                    <!-- Daemon Status Pill -->
-                    <Border
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="10,7">
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Ellipse x:Name="DaemonDot" Width="8" Height="8" Fill="#888888" VerticalAlignment="Center" />
-                            <TextBlock x:Name="DaemonStatusText" Text="后台：检测中" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Environment & Service Summary Card -->
-                    <Border
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="12">
-                        <StackPanel Spacing="8">
-                            <Grid>
-                                <TextBlock Text="环境与服务" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                <Button
-                                    HorizontalAlignment="Right"
-                                    Padding="5"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Click="OnRefreshStatusClick"
-                                    ToolTipService.ToolTip="刷新状态">
-                                    <FontIcon Glyph="&#xE72C;" FontSize="12" />
-                                </Button>
-                            </Grid>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Ellipse x:Name="EnvDotLocation" Grid.Column="0" Width="6" Height="6" Fill="#2ECC71" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="Windows 定位" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="EnvValLocation" Grid.Column="2" Text="检测中" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </Grid>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Ellipse x:Name="EnvDotSolar" Grid.Column="0" Width="6" Height="6" Fill="#2ECC71" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="太阳周期" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="EnvValSolar" Grid.Column="2" Text="计算中" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </Grid>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Ellipse x:Name="EnvDotTheme" Grid.Column="0" Width="6" Height="6" Fill="#2ECC71" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="当前主题" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="EnvValTheme" Grid.Column="2" Text="-- / --" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </Grid>
-
-                            <Grid ColumnSpacing="6" Margin="0,4,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button
-                                    x:Name="BtnQuickRefreshLoc"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Stretch"
-                                    Padding="6,5"
-                                    FontSize="12"
-                                    Content="刷新位置"
-                                    Click="OnRefreshLocationClick" />
-                                <Button
-                                    x:Name="BtnQuickAuth"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Stretch"
-                                    Padding="6,5"
-                                    FontSize="12"
-                                    Content="授权定位"
-                                    Click="OnAuthorizeClick" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                <Button
+                    x:Name="BtnSidebarStatus"
+                    Tag="diagnostics"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Margin="10,4,10,12"
+                    Padding="10,8"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Click="OnOpenPageClick"
+                    ToolTipService.ToolTip="打开诊断">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse x:Name="DaemonDot" Width="8" Height="8" Fill="#888888" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DaemonStatusText" Text="后台：检测中" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </NavigationView.PaneFooter>
 
-            <!-- Content Views -->
             <Grid>
-                <!-- STATUS VIEW -->
-                <ScrollViewer
-                    x:Name="StatusView"
-                    HorizontalScrollMode="Disabled"
-                    HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="28,16,28,36" Spacing="20" HorizontalAlignment="Stretch">
-                        <!-- Page Header -->
-                        <Grid>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="运行状态" Style="{StaticResource TitleTextBlockStyle}" />
-                                <TextBlock Text="实时监控后台守护状态、定位坐标与下一次主题切换事件" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Click="OnManualLightClick">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon Glyph="&#xE706;" FontSize="14" />
-                                        <TextBlock Text="浅色" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Click="OnManualDarkClick">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon Glyph="&#xE708;" FontSize="14" />
-                                        <TextBlock Text="深色" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Click="OnRefreshStatusClick">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                                        <TextBlock Text="刷新" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Grid>
+                <!-- OVERVIEW -->
+                <ScrollViewer x:Name="OverviewView" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="28,18,28,44" Spacing="18" MaxWidth="1080" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="概览" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock Text="此刻的昼夜、下一次变化，以及三项外观是否处于预期状态。" Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
 
-                        <!-- Overview Cards -->
-                        <TextBlock Text="运行概览" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <Grid ColumnSpacing="12">
+                        <InfoBar x:Name="OverviewAlertBar" IsOpen="False" IsClosable="False" Severity="Warning" />
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <Grid ColumnSpacing="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="当前太阳相位" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="OverviewPhaseText" Text="计算中" FontSize="26" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OverviewSourceText" Text="等待位置" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="下一次昼夜变化" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="OverviewNextText" Text="--" FontSize="26" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OverviewNextDetail" Text="尚无可靠位置" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="位置与日出日落" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="OverviewLocationText" Text="--" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="OverviewSolarDetail" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid ColumnSpacing="14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-
-                            <!-- Card 1: Solar Phase -->
-                            <Border
-                                Grid.Column="0"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="18">
-                                <StackPanel Spacing="14">
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Width="32" Height="32">
-                                                <FontIcon x:Name="SolarCardIcon" Glyph="&#xE706;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <TextBlock Text="太阳相位" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <Border x:Name="SolarTagBorder" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="10,3">
-                                            <TextBlock x:Name="SolarTagText" Text="计算中" FontSize="12" FontWeight="SemiBold" />
-                                        </Border>
-                                    </Grid>
-                                    <StackPanel Spacing="8">
-                                        <Grid>
-                                            <TextBlock Text="下次日出" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValNextSunrise" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid>
-                                            <TextBlock Text="下次日落" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValNextSunset" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid>
-                                            <TextBlock x:Name="LblNextSwitch" Text="下次切换" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValNextSwitch" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                    </StackPanel>
+                            <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="18">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="主题" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="OverviewThemeState" Text="--" FontSize="18" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OverviewThemeDetail" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    <Button Tag="appearance" Click="OnOpenPageClick" Content="管理外观" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
-
-                            <!-- Card 2: Geolocation -->
-                            <Border
-                                Grid.Column="1"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="18">
-                                <StackPanel Spacing="14">
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Width="32" Height="32">
-                                                <FontIcon Glyph="&#xE707;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <TextBlock Text="地理定位" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <Border x:Name="LocationTagBorder" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="10,3">
-                                            <TextBlock x:Name="LocationTagText" Text="检测中" FontSize="12" FontWeight="SemiBold" />
-                                        </Border>
-                                    </Grid>
-                                    <StackPanel Spacing="8">
-                                        <Grid>
-                                            <TextBlock Text="位置来源" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValSource" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid>
-                                            <TextBlock Text="当前坐标" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValCoords" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="上次定位" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValLastLoc" Grid.Column="1" Text="--" HorizontalAlignment="Right" TextAlignment="Right" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </StackPanel>
+                            <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="18">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="桌面背景" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="OverviewWallpaperState" Text="--" FontSize="18" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OverviewWallpaperDetail" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    <Button Tag="appearance" Click="OnOpenPageClick" Content="管理图片" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
-
-                            <!-- Card 3: Windows Theme -->
-                            <Border
-                                Grid.Column="2"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="18">
-                                <StackPanel Spacing="14">
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Width="32" Height="32">
-                                                <FontIcon Glyph="&#xE7F4;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <TextBlock Text="Windows 主题" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <Border x:Name="ThemeTagBorder" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="10,3">
-                                            <TextBlock x:Name="ThemeTagText" Text="检测中" FontSize="12" FontWeight="SemiBold" />
-                                        </Border>
-                                    </Grid>
-                                    <StackPanel Spacing="8">
-                                        <Grid>
-                                            <TextBlock Text="应用模式" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValThemeApps" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid>
-                                            <TextBlock Text="系统模式" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValThemeSystem" Text="--" HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="13" />
-                                        </Grid>
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="手动覆盖" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                                            <TextBlock x:Name="ValOverride" Grid.Column="1" Text="未激活" HorizontalAlignment="Right" TextAlignment="Right" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </StackPanel>
+                            <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="18">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="锁屏同步" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="OverviewLockState" Text="--" FontSize="18" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OverviewLockDetail" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    <Button Tag="appearance" Click="OnOpenPageClick" Content="查看同步" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
                         </Grid>
 
-                        <!-- Live Diagnostic Console -->
-                        <StackPanel Spacing="6">
-                            <Grid>
-                                <TextBlock Text="实时运行控制台" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="LogTimestampText" Text="轮询周期：3 秒" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="18">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="接下来由哪套计划决定外观" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="主题、桌面和锁屏共用一套昼夜计划；启停与图片属于“外观”。" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Tag="schedule" Click="OnOpenPageClick" Content="查看昼夜计划" VerticalAlignment="Center" />
                             </Grid>
-                            <Border
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="16">
-                                <Border
-                                    Background="#18191D"
-                                    CornerRadius="6"
-                                    Padding="14,12">
-                                    <TextBlock
-                                        x:Name="LogConsoleText"
-                                        FontFamily="Cascadia Mono, Consolas, Courier New"
-                                        FontSize="12.5"
-                                        LineHeight="20"
-                                        Foreground="#E2E6EE"
-                                        IsTextSelectionEnabled="True"
-                                        TextWrapping="Wrap"
-                                        Text="正在加载运行状态..." />
-                                </Border>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- APPEARANCE -->
+                <ScrollViewer x:Name="AppearanceView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="28,18,28,44" Spacing="18" MaxWidth="980" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="外观" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock Text="直接管理主题、桌面图片与锁屏同步。这里的更改会立即保存并交给后台按昼夜执行。"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="14">
+                                <Grid>
+                                    <StackPanel Spacing="2" Margin="0,0,140,0">
+                                        <TextBlock Text="Windows 深浅色主题" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
+                                        <TextBlock Text="自动跟随昼夜；手动按钮只改变当前主题，不改变自动开关。" FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="CfgThemeAuto" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  OnContent="自动" OffContent="仅手动" Toggled="OnThemeAutoToggled" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Click="OnManualLightClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE706;" FontSize="14" /><TextBlock Text="切换浅色" /></StackPanel>
+                                    </Button>
+                                    <Button Click="OnManualDarkClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE708;" FontSize="14" /><TextBlock Text="切换深色" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock x:Name="LblThemeStatus" Text="正在读取主题状态…" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="14">
+                                <Grid>
+                                    <StackPanel Spacing="2" Margin="0,0,140,0">
+                                        <TextBlock Text="昼夜桌面背景" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
+                                        <TextBlock Text="两张图片统一用于所有显示器，沿用 Windows 当前填充方式；关闭后保留当前图片。" FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="CfgWallpaperEnabled" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  OnContent="开启" OffContent="关闭" Toggled="OnWallpaperEnabledToggled" />
+                                </Grid>
+
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1" CornerRadius="8" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <Border Height="126" CornerRadius="5" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <Image x:Name="ImgDayPreview" Stretch="UniformToFill" />
+                                            </Border>
+                                            <TextBlock Text="白天图片" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                            <TextBlock x:Name="LblDayImage" Text="尚未选择" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <Button x:Name="BtnPickDayImage" Click="OnPickDayImageClick" Content="选择白天图片" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1" CornerRadius="8" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <Border Height="126" CornerRadius="5" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <Image x:Name="ImgNightPreview" Stretch="UniformToFill" />
+                                            </Border>
+                                            <TextBlock Text="夜晚图片" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                            <TextBlock x:Name="LblNightImage" Text="尚未选择" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <Button x:Name="BtnPickNightImage" Click="OnPickNightImageClick" Content="选择夜晚图片" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="LblWallpaperStatus" Text="选择昼夜两张图片后即可开启。" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <Button x:Name="BtnRetryWallpaper" Click="OnRetryWallpaperClick" Content="重试桌面背景" Visibility="Collapsed" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="12">
+                                <Grid>
+                                    <StackPanel Spacing="2" Margin="0,0,140,0">
+                                        <TextBlock Text="同步到锁屏" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
+                                        <TextBlock Text="使用当前昼夜桌面图片。开启后会替换聚焦图片或幻灯片；关闭只停止同步，不能自动恢复原来源。" FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="CfgLockScreenSync" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  OnContent="同步" OffContent="关闭" Toggled="OnLockScreenSyncToggled" />
+                                </Grid>
+                                <TextBlock x:Name="LblLockScreenStatus" Text="桌面背景开启后才能同步锁屏。" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <Button x:Name="BtnRetryLockScreen" Click="OnRetryLockScreenClick" Content="重试锁屏同步" Visibility="Collapsed" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- SCHEDULE -->
+                <ScrollViewer x:Name="ScheduleView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="28,18,28,44" Spacing="18" MaxWidth="900" HorizontalAlignment="Stretch">
+                        <Grid ColumnSpacing="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="昼夜计划" Style="{StaticResource TitleTextBlockStyle}" />
+                                <TextBlock Text="主题、桌面背景和锁屏同步共用的时间规则。定位刷新和授权会立即执行，坐标与偏移作为一组应用。"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border x:Name="ScheduleDirtyBadge" Grid.Column="1" Visibility="Collapsed" Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                    CornerRadius="10" Padding="9,3" VerticalAlignment="Top">
+                                <TextBlock Text="有未应用的修改" FontSize="11" />
                             </Border>
+                        </Grid>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="18">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="当前相位" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="SchedulePhaseText" Text="计算中" FontSize="20" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ScheduleSourceText" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="下一次计划变化" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="ScheduleNextText" Text="--" FontSize="20" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ScheduleSunText" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="14">
+                                <TextBlock Text="位置来源" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
+                                <Grid ColumnSpacing="18">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="240" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CfgLocationMode" SelectionChanged="OnLocationModeChanged">
+                                        <ComboBoxItem Content="Windows 自动定位" />
+                                        <ComboBoxItem Content="手动经纬度" />
+                                    </ComboBox>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Click="OnAuthorizeClick" Content="授权定位" />
+                                        <Button x:Name="BtnScheduleRefreshLoc" Click="OnRefreshLocationClick" Content="立即刷新位置" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CfgLatitude" Grid.Column="0" Header="纬度 (-90 ~ 90)" PlaceholderText="例如 31.230416" TextChanged="OnCoordinateTextChanged" />
+                                    <TextBox x:Name="CfgLongitude" Grid.Column="1" Header="经度 (-180 ~ 180)" PlaceholderText="例如 121.473701" TextChanged="OnCoordinateTextChanged" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="14">
+                                <TextBlock Text="日出与日落偏移" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
+                                <TextBlock Text="正数推迟、负数提前，范围 -120 到 +120 分钟。例如日落 +30 表示日落后 30 分钟才进入夜晚。" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <NumberBox x:Name="CfgSunriseOffset" Grid.Column="0" Header="日出偏移（分钟）" Minimum="-120" Maximum="120" SpinButtonPlacementMode="Compact"
+                                               ValueChanged="OnOffsetValueChanged" />
+                                    <NumberBox x:Name="CfgSunsetOffset" Grid.Column="1" Header="日落偏移（分钟）" Minimum="-120" Maximum="120" SpinButtonPlacementMode="Compact"
+                                               ValueChanged="OnOffsetValueChanged" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <TextBlock x:Name="LblScheduleHint" Text="修改后点击应用" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Button x:Name="BtnApplySchedule" Style="{StaticResource AccentButtonStyle}" Click="OnApplyScheduleClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE74E;" FontSize="14" /><TextBlock Text="应用昼夜计划" /></StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- SETTINGS VIEW -->
-                <ScrollViewer
-                    x:Name="SettingsView"
-                    Visibility="Collapsed"
-                    HorizontalScrollMode="Disabled"
-                    HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="28,16,28,36" Spacing="20" HorizontalAlignment="Stretch">
-                        <!-- Page Header -->
-                        <Grid>
+                <!-- DIAGNOSTICS -->
+                <ScrollViewer x:Name="DiagnosticsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="28,18,28,44" Spacing="18" MaxWidth="1020" HorizontalAlignment="Stretch">
+                        <Grid ColumnSpacing="16">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="参数设置" Style="{StaticResource TitleTextBlockStyle}" />
-                                <TextBlock Text="配置太阳时间计算规则、定位模式与自动切换行为" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="诊断" Style="{StaticResource TitleTextBlockStyle}" />
+                                <TextBlock Text="当前后台、位置与三项外观的结果。这里只保留当前诊断，不把即时日志伪装成历史记录。"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Button
-                                x:Name="BtnSaveSettings"
-                                Style="{StaticResource AccentButtonStyle}"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Click="OnSaveSettingsClick">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE74E;" FontSize="14" />
-                                    <TextBlock Text="保存设置" />
-                                </StackPanel>
+                            <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Click="OnRefreshStatusClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE72C;" FontSize="14" /><TextBlock Text="刷新" /></StackPanel>
                             </Button>
                         </Grid>
 
-                        <!-- Section 1: Running Mode -->
-                        <Border
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="20">
-                            <StackPanel Spacing="16">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="运行模式" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
-                                    <TextBlock Text="控制主题自动切换与开机启动行为。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="后台核心" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="DiagDaemonText" Text="检测中" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="DiagLocationText" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="系统主题" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="DiagThemeText" Text="--" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="DiagThemeError" Text="没有主题错误" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
 
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="18">
+                            <StackPanel Spacing="12">
                                 <Grid>
-                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="自动模式" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                        <TextBlock Text="根据日出日落时间自动切换 Windows 应用与系统深浅色主题" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Spacing="2" Margin="0,0,130,0">
+                                        <TextBlock Text="桌面背景" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock x:Name="DiagWallpaperText" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <ToggleSwitch
-                                        x:Name="CfgAutoEnabled"
-                                        HorizontalAlignment="Right"
-                                        OnContent="开启"
-                                        OffContent="关闭"
-                                        Toggled="OnSettingsFieldChanged" />
+                                    <Button x:Name="BtnDiagRetryWallpaper" HorizontalAlignment="Right" Click="OnRetryWallpaperClick" Content="重试桌面背景" Visibility="Collapsed" />
                                 </Grid>
-
                                 <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
                                 <Grid>
-                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="登录 Windows 后自动运行" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                        <TextBlock Text="系统开机登录后在后台静默运行，无需管理员权限" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Spacing="2" Margin="0,0,130,0">
+                                        <TextBlock Text="锁屏图片" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock x:Name="DiagLockText" Text="--" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <ToggleSwitch
-                                        x:Name="CfgStartupEnabled"
-                                        HorizontalAlignment="Right"
-                                        OnContent="开启"
-                                        OffContent="关闭"
-                                        Toggled="OnSettingsFieldChanged" />
+                                    <Button x:Name="BtnDiagRetryLock" HorizontalAlignment="Right" Click="OnRetryLockScreenClick" Content="重试锁屏同步" Visibility="Collapsed" />
                                 </Grid>
                             </StackPanel>
                         </Border>
 
-                        <!-- Section 2: Location & Coordinates -->
-                        <Border
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="20">
-                            <StackPanel Spacing="16">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="定位方式与坐标" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
-                                    <TextBlock Text="选择 Windows 自动定位，或手动填写经纬度。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-
+                        <Border Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16">
+                            <StackPanel Spacing="8">
                                 <Grid>
-                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="定位方式" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                        <TextBlock Text="自动定位无需手动填写经纬度" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                    <ComboBox
-                                        x:Name="CfgLocationMode"
-                                        Width="220"
-                                        HorizontalAlignment="Right"
-                                        SelectionChanged="OnLocationModeChanged">
-                                        <ComboBoxItem Content="Windows 自动定位" />
-                                        <ComboBoxItem Content="手动坐标" />
-                                    </ComboBox>
+                                    <TextBlock Text="实时诊断控制台" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Name="LogTimestampText" HorizontalAlignment="Right" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 </Grid>
-
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox
-                                        x:Name="CfgLatitude"
-                                        Grid.Column="0"
-                                        Header="纬度 (-90 ~ 90)"
-                                        PlaceholderText="例如 31.230416"
-                                        TextChanged="OnCoordinateTextChanged" />
-                                    <TextBox
-                                        x:Name="CfgLongitude"
-                                        Grid.Column="1"
-                                        Header="经度 (-180 ~ 180)"
-                                        PlaceholderText="例如 121.473701"
-                                        TextChanged="OnCoordinateTextChanged" />
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Section 3: Solar Offsets -->
-                        <Border
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="20">
-                            <StackPanel Spacing="16">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="日照偏移" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="16" />
-                                    <TextBlock Text="微调日出日落的切换时机，范围 -120 到 +120 分钟。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <NumberBox
-                                        x:Name="CfgSunriseOffset"
-                                        Grid.Column="0"
-                                        Header="日出偏移（分钟）"
-                                        Minimum="-120"
-                                        Maximum="120"
-                                        SmallChange="5"
-                                        LargeChange="15"
-                                        Value="0"
-                                        SpinButtonPlacementMode="Inline"
-                                        ValueChanged="OnOffsetValueChanged" />
-                                    <NumberBox
-                                        x:Name="CfgSunsetOffset"
-                                        Grid.Column="1"
-                                        Header="日落偏移（分钟）"
-                                        Minimum="-120"
-                                        Maximum="120"
-                                        SmallChange="5"
-                                        LargeChange="15"
-                                        Value="0"
-                                        SpinButtonPlacementMode="Inline"
-                                        ValueChanged="OnOffsetValueChanged" />
-                                </Grid>
-
-                                <TextBlock
-                                    Text="说明：正数推迟切换，负数提前切换。例如设置日落偏移 +30 分钟，系统将在日落 30 分钟后才切换至深色模式。"
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    TextWrapping="Wrap" />
+                                <TextBlock x:Name="LogConsoleText" Text="正在加载诊断信息…" FontFamily="Cascadia Mono,Consolas"
+                                           FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="19" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Floating InfoBar Toast Notification -->
-                <InfoBar
-                    x:Name="NotificationBar"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Center"
-                    MinWidth="340"
-                    MaxWidth="560"
-                    Margin="24,0,24,18"
-                    IsOpen="False"
-                    IsClosable="True" />
+                <!-- GENERAL -->
+                <ScrollViewer x:Name="GeneralView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="28,18,28,44" Spacing="18" MaxWidth="860" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="常规与关于" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock Text="管理登录启动、版本信息与项目仓库；外观和昼夜规则在对应页面中设置。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <Grid>
+                                <StackPanel Spacing="3" Margin="0,0,150,0">
+                                    <TextBlock Text="登录 Windows 后自动运行" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="登录后在当前用户会话静默启动核心；不需要管理员权限。" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="CfgStartupEnabled" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                              OnContent="开启" OffContent="关闭" Toggled="OnStartupToggled" />
+                            </Grid>
+                        </Border>
+
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="12">
+                                <Grid>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="GeoDark" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18" />
+                                        <TextBlock x:Name="GeneralVersionText" Text="版本 0.26.1231.0" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <Image x:Name="AboutIcon" Width="42" Height="42" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Text="常驻核心只负责昼夜判断与协调；图片和锁屏所需组件只在任务发生时短暂启动。"
+                                           FontSize="13" TextWrapping="Wrap" />
+                                <TextBlock x:Name="GeneralServiceText" Text="后台状态：检测中" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Tag="diagnostics" Click="OnOpenPageClick" Content="打开诊断" />
+                                    <Button Click="OnRefreshStatusClick" Content="刷新状态" />
+                                </StackPanel>
+                                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="项目仓库" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="查看源码、反馈问题或获取新版本：" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel Spacing="8" Margin="0,8,0,0">
+                                        <Button
+                                            Tag="codeberg"
+                                            Click="OnOpenRepositoryClick"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            Padding="12,10"
+                                            AutomationProperties.Name="在 Codeberg 打开 GeoDark 仓库"
+                                            ToolTipService.ToolTip="https://codeberg.org/DerekWangHUZ/GeoDark">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="46" Height="46" CornerRadius="10"
+                                                        Background="#F4F7FA" BorderBrush="#24000000" BorderThickness="1">
+                                                    <Image x:Name="ImgCodebergLogo" Width="28" Height="28"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="Codeberg" FontSize="15" FontWeight="SemiBold" />
+                                                    <TextBlock Text="打开 GeoDark 仓库" FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <TextBlock Text="https://codeberg.org/DerekWangHUZ/GeoDark" FontSize="11"
+                                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <FontIcon Grid.Column="2" Glyph="&#xE8A7;" FontSize="14"
+                                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                        <Button
+                                            Tag="github"
+                                            Click="OnOpenRepositoryClick"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            Padding="12,10"
+                                            AutomationProperties.Name="在 GitHub 打开 GeoDark 仓库"
+                                            ToolTipService.ToolTip="https://github.com/DerekWangHUZ/GeoDark">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="46" Height="46" CornerRadius="10"
+                                                        Background="#181717" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                                    <Image x:Name="ImgGithubLogo" Width="27" Height="27"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="GitHub" FontSize="15" FontWeight="SemiBold" />
+                                                    <TextBlock Text="打开 GeoDark 仓库" FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <TextBlock Text="https://github.com/DerekWangHUZ/GeoDark" FontSize="11"
+                                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <FontIcon Grid.Column="2" Glyph="&#xE8A7;" FontSize="14"
+                                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <InfoBar x:Name="NotificationBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" MinWidth="340" MaxWidth="620"
+                         Margin="24,0,24,18" IsOpen="False" IsClosable="True" />
             </Grid>
         </NavigationView>
     </Grid>

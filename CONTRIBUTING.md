@@ -45,11 +45,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\measure.ps1 -Minutes 1
 - **后台守护进程纯净性**：
   - `GeoDark.exe` 保持纯 Win32 + C++/WinRT 轻量实现，禁止引入 XAML 或重量级 UI 依赖；
   - 禁止使用轮询自旋循环，所有唤醒必须由单次定时器或系统事件驱动。
+  - 图片解码、Shell 桌面接口和锁屏 WinRT 依赖只能进入按需执行的 `GeoDark.Apply.exe`，不得链接进常驻核心。
 - **WinUI 3 桌面壳规范**：
   - 遵循 Windows 11 Fluent Design 规范，动态适配系统浅色/深色主题与 Per-Monitor V2 高 DPI；
   - 直接复用 `src/settings.*`、`src/solar.*`、`src/policy.*` 核心逻辑，保持配置模型与状态协议单一事实源。
 - **版本号一致性**：
-  - 变更版本时需同步 `CMakeLists.txt`、`ui/Directory.Build.props`、`ui/GeoDarkUI.rc`、`ui/GeoDarkUI.manifest`、`ui/MainWindow.xaml` 与 `installer/GeoDark.iss` 中的四段版本号。
+  - 仓库根目录的 `VERSION` 是版本号来源；CMake、WinUI 项目和打包脚本从它读取。仍直接出现在资源模板、清单、界面与 README 中的版本由 `tools\build.ps1` 做一致性校验，发布前不得跳过失败项。
 
 ---
 
